@@ -1,93 +1,104 @@
-# pokemonbattle_e2e_tests
+# PokemonBattleE2ETests
 
+Тестовый проект для автоматизации UI-тестирования Pokemon Battle.
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+## Структура проекта
 ```
-cd existing_repo
-git remote add origin https://gitlab.qa.studio/python-auto-qa/workspaces/deymos/OEOSJ/pokemonbattle_e2e_tests.git
-git branch -M main
-git push -uf origin main
+pokemonbattle_e2e_tests/
+│
+├── config/
+│ └── api_config.py # URL-ы API эндпоинтов (Pokemon Battle и Lavka)
+│
+├── data/
+│ └── test_trainer_data.py # Тестовые данные тренера (ID)
+│
+├── locators/
+│ ├── login_page_locators.py # Локаторы страницы авторизации
+│ ├── payment_page_locators.py # Локаторы страниц оплаты (/payment/0, /payment_3ds, /payment_success)
+│ ├── pokemons_list_locators.py # Локаторы страницы списка покемонов
+│ ├── premium_page_locators.py # Локаторы страницы Premium (/premium)
+│ └── trainer_page_locators.py # Локаторы страницы тренера (/trainer/{id})
+│
+├── tests/
+│ └── e2e/
+│   ├── test_navigation.py # Тесты навигации (переходы, ачивка)
+│   └── test_premium.py # Тесты Premium (покупка, отмена)
+│
+├── .env # Переменные окружения (токен, логин, пароль)
+├── .gitignore # Исключения для Git
+├── conftest.py # Фикстуры (браузер, авторизация, API для Premium)
+├── pytest.ini # Настройки и маркеры pytest
+└── requirements.txt # Зависимости проекта
 ```
 
-## Integrate with your tools
+## Пояснения
+- **Маркер `positive`** позволяет запускать позитивные тесты группой.
+- **Разделение на `config/`, `data/`, `locators/`** обеспечивает разделение ответственности.
+- **Фикстура `authorized_user`** управляет авторизацией через UI (логин/пароль).
+- **Фикстуры `disable_premium` / `enable_premium`** подготавливают окружение через API.
+- **Локаторы** вынесены в отдельные файлы для переиспользования и лёгкой поддержки.
+- **Явные ожидания (`WebDriverWait`)** используются вместо `time.sleep()` для стабильности тестов.
 
-- [ ] [Set up project integrations](https://gitlab.qa.studio/python-auto-qa/workspaces/deymos/OEOSJ/pokemonbattle_e2e_tests/-/settings/integrations)
+### E2E тесты
+#### Навигация (`test_navigation.py`)
+- **Тест 1** — переход на страницу тренера с главной страницы
+- **Тест 2** — проверка активности ачивки «Начало большого пути»
+- **Тест 3** — переход со страницы тренера в раздел покупки Премиума
 
-## Collaborate with your team
+#### Premium (`test_premium.py`)
+- **Тест 4** — покупка Премиума (заполнение формы, ввод SMS-кода, проверка успеха)
+- **Тест 5** — отмена Премиума
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## Запуск тестов
+```bash
+# Запуск всех тестов
+pytest tests/e2e/ -v -s
 
-## Test and Deploy
+# Запуск тестов навигации
+pytest tests/e2e/test_navigation.py -v -s
 
-Use the built-in continuous integration in GitLab.
+# Запуск тестов Premium
+pytest tests/e2e/test_premium.py -v -s
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# Запуск позитивных тестов
+pytest -m positive -v -s
 
-***
+# Запуск конкретного теста по имени (из файла):
+# ========== ТЕСТ 1 ==========
+pytest tests/e2e/test_navigation.py::TestNavigation::test_go_to_trainer_page_from_main -v -s
+# ========== ТЕСТ 2 ==========
+pytest tests/e2e/test_navigation.py::TestNavigation::test_beginning_achievement_is_active -v -s
+# ========== ТЕСТ 3 ==========
+pytest tests/e2e/test_navigation.py::TestNavigation::test_go_to_premium_from_trainer_page -v -s
 
-# Editing this README
+# ========== ТЕСТ 4: Покупка Премиума ==========			
+pytest tests/e2e/test_premium.py::TestPremium::test_buy_premium -v -s
+# ========== ТЕСТ 5: Отмена Премиума ==========
+pytest tests/e2e/test_premium.py::TestPremium::test_cancel_premium -v -s
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Генерация Allure-отчёта
+```bash
+# Способ 1: Автоматически (с флагом --html-report)
+pytest tests/e2e/ -v --html-report
+allure open allure-report
 
-## Suggestions for a good README
+# Способ 2: Вручную
+pytest tests/e2e/ -v
+allure generate allure-results -o allure-report --clean --single-file
+allure open allure-report
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Требования
+- Python 3.14+
+- Установленные зависимости из `requirements.txt`
+- Файл `.env` с переменными:
+  - `TRAINER_TOKEN`
+  - `LOGIN`
+  - `PASSWORD`
+- Браузер Chrome (для Selenium WebDriver)
 
-## Name
-Choose a self-explaining name for your project.
+#### Проект выполнен в рамках учебной программы по автоматизации тестирования UI
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
+**В этом файле используется верстка [Markdown](https://www.markdownguide.org/basic-syntax/)**
