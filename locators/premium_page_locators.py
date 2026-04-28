@@ -1,9 +1,8 @@
-# Сторонние библиотеки
 from selenium.webdriver.common.by import By
 
 
 class PremiumPageLocators:
-    """Локаторы для страницы Premium (/premium)"""
+    """Локаторы для страницы Premium /premium"""
 
     # Поле ввода количества дней
     days_input = (By.CSS_SELECTOR, "input[name='day']")
@@ -19,3 +18,6 @@ class PremiumPageLocators:
 
     # Сообщение об отмене подписки
     cancel_message = (By.CSS_SELECTOR, ".k_page_cansel_ok_premium")
+
+    # Сообщение об успешном подключении Premium (после покупки)
+    success_message = (By.CSS_SELECTOR, ".k_active_premium .k_title_premium")

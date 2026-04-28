@@ -3,7 +3,7 @@ from selenium.webdriver.common.by import By
 
 
 class PaymentPageLocators:
-    """Локаторы для страниц оплаты: /payment/0, /payment_3ds, /payment_success"""
+    """Локаторы для страниц оплаты /payment/0, /payment_3ds, /payment_success"""
 
     # ========== СТРАНИЦА ВВОДА КАРТЫ (/payment/0) ==========
 

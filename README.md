@@ -1,6 +1,6 @@
 # PokemonBattleE2ETests
 
-Тестовый проект для автоматизации UI-тестирования Pokemon Battle.
+Тестовый проект для автоматизации UI-тестирования Pokemon Battle с использованием Page Object Model.
 
 ## Структура проекта
 ```
@@ -14,10 +14,18 @@ pokemonbattle_e2e_tests/
 │
 ├── locators/
 │ ├── login_page_locators.py # Локаторы страницы авторизации
-│ ├── payment_page_locators.py # Локаторы страниц оплаты (/payment/0, /payment_3ds, /payment_success)
-│ ├── pokemons_list_locators.py # Локаторы страницы списка покемонов
-│ ├── premium_page_locators.py # Локаторы страницы Premium (/premium)
-│ └── trainer_page_locators.py # Локаторы страницы тренера (/trainer/{id})
+│ ├── main_page_locators.py # Локаторы главной страницы
+│ ├── payment_page_locators.py # Локаторы страниц оплаты
+│ ├── premium_page_locators.py # Локаторы страницы Premium
+│ └── trainer_page_locators.py # Локаторы страницы тренера
+│
+├── pages/
+│ ├── base_page.py # Базовый класс для всех Page Object
+│ ├── login_page.py # Page Object страницы авторизации
+│ ├── main_page.py # Page Object главной страницы
+│ ├── payment_page.py # Page Object страниц оплаты
+│ ├── premium_page.py # Page Object страницы Premium
+│ └── trainer_page.py # Page Object страницы тренера
 │
 ├── tests/
 │ └── e2e/
@@ -32,18 +40,19 @@ pokemonbattle_e2e_tests/
 ```
 
 ## Пояснения
+- **Page Object Model** — каждая страница представлена отдельным классом в папке `pages/`.
+- **Локаторы** вынесены в отдельные файлы в папке `locators/` для переиспользования.
 - **Маркер `positive`** позволяет запускать позитивные тесты группой.
-- **Разделение на `config/`, `data/`, `locators/`** обеспечивает разделение ответственности.
 - **Фикстура `authorized_user`** управляет авторизацией через UI (логин/пароль).
 - **Фикстуры `disable_premium` / `enable_premium`** подготавливают окружение через API.
-- **Локаторы** вынесены в отдельные файлы для переиспользования и лёгкой поддержки.
 - **Явные ожидания (`WebDriverWait`)** используются вместо `time.sleep()` для стабильности тестов.
+- **Allure-разметка** добавлена в тесты для формирования подробных отчётов.
 
 ### E2E тесты
 #### Навигация (`test_navigation.py`)
 - **Тест 1** — переход на страницу тренера с главной страницы
 - **Тест 2** — проверка активности ачивки «Начало большого пути»
-- **Тест 3** — переход со страницы тренера в раздел покупки Премиума
+- **Тест 3** — переход со страницы тренера на страницу покупки Премиума
 
 #### Premium (`test_premium.py`)
 - **Тест 4** — покупка Премиума (заполнение формы, ввод SMS-кода, проверка успеха)
