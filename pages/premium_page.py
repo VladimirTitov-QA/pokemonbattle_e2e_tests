@@ -59,3 +59,12 @@ class PremiumPage(BasePage):
         """Возвращает текст сообщения об успешном подключении Premium"""
         element = self.find_visible(PremiumPageLocators.success_message)
         return element.text
+
+    def wait_discount_visible(self):
+        """
+        Ожидает, что элемент скидки (стоимость за день) полностью видим.
+        Проверяет, что атрибут style пустой (анимация завершена).
+        """
+        self.wait.until(
+            lambda d: d.find_element(*PremiumPageLocators.price_per_day).get_attribute("style").strip() == ""
+        )

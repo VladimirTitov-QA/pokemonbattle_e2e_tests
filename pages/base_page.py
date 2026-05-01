@@ -56,10 +56,25 @@ class BasePage:
         return elem
 
     def type(self, by_locator: tuple, text: str):
-        """Вводит текст в поле ввода"""
+        """Вводит текст в поле ввода (посимвольно)"""
         elem = self.find(by_locator)
         elem.clear()
         elem.send_keys(text)
+        return elem
+
+    def type_via_js(self, by_locator: tuple, text: str, trigger_input: bool = True):
+        """
+        Вставляет текст в поле ввода через JavaScript (мгновенно)
+        :param by_locator: локатор элемента
+        :param text: текст для вставки
+        :param trigger_input: вызывать ли событие 'input' после вставки (по умолчанию True)
+        """
+        elem = self.find(by_locator)
+        elem.clear()  # очищаем поле на всякий случай
+        self.driver.execute_script("arguments[0].value = arguments[1];", elem, text)
+        if trigger_input:
+            # Триггерим событие input, чтобы страница узнала об изменении
+            self.driver.execute_script("arguments[0].dispatchEvent(new Event('input', {bubbles: true}));", elem)
         return elem
 
     def get_current_url(self) -> str:

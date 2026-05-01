@@ -5,7 +5,7 @@ from selenium.webdriver.common.by import By
 class PaymentPageLocators:
     """Локаторы для страниц оплаты /payment/0, /payment_3ds, /payment_success"""
 
-    # ========== СТРАНИЦА ВВОДА КАРТЫ (/payment/0) ==========
+    # ========== СТРАНИЦА ВВОДА ДАННЫХ КАРТЫ (/payment/0) ==========
 
     # Поле ввода номера карты
     card_number_input = (By.CSS_SELECTOR, ".card_number")
@@ -23,15 +23,18 @@ class PaymentPageLocators:
     card_name_input = (By.CSS_SELECTOR, ".card_name")
     card_name_error = (By.CSS_SELECTOR, ".card_name + .style_1_base_input_error")
 
-    # Кнопка "Оплатить" (первая, на странице ввода карты)
+    # Кнопка "Оплатить" (на странице ввода карты)
     submit_payment_button = (By.XPATH, "//div[@class='style_1_base_button_payment_body']")
+
+    # Форма оплаты (для скриншота)
+    payment_form_card = (By.CSS_SELECTOR, ".payment_form_card")
 
     # ========== СТРАНИЦА 3DS (ВВОД SMS) (/payment_3ds) ==========
 
     # Поле ввода SMS-кода
     sms_code_input = (By.CSS_SELECTOR, ".threeds_number")
 
-    # Кнопка "Оплатить" на странице 3DS
+    # Кнопка "Оплатить" (на странице 3DS)
     sms_confirm_button = (By.XPATH, "//div[@class='style_1_base_button_payment_body']/button")
 
     # ========== СТРАНИЦА УСПЕШНОЙ ОПЛАТЫ (/payment_success) ==========

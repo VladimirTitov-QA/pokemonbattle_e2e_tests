@@ -1,18 +1,24 @@
 # Стандартные библиотеки
+import io
 import os
+import sys
 from http import HTTPStatus
+from pathlib import Path
 
 # Сторонние библиотеки
 import pytest
 import requests
 from dotenv import load_dotenv
 from selenium.webdriver import Chrome
+from PIL import Image, ImageChops
 
 # Локальные модули
 from pages.login_page import LoginPage
 from pages.main_page import MainPage
-from config.api_config import BASE_URL, PAYMENTS_URL, CANCEL_PREMIUM_URL
+from config.api_config import PAYMENTS_URL, CANCEL_PREMIUM_URL
 
+
+# ==================== БАЗОВЫЕ ФИКСТУРЫ ====================
 
 @pytest.fixture(scope="session")
 def driver():
@@ -126,3 +132,127 @@ def enable_premium(lavka_session, premium_purchase_payload):
         assert response.status_code == HTTPStatus.OK, \
             f"Ошибка включения Premium: ожидался код 200, получен {response.status_code}"
     yield
+
+
+# ==================== ФИКСТУРЫ ДЛЯ СКРИНШОТ-ТЕСТОВ ====================
+
+def hide_element(driver, locator):
+    """
+    Скрывает элемент, делая его прозрачным (opacity=0).
+    Используется для маскирования динамических элементов в скриншот-тестах.
+    """
+    if hasattr(locator, "get_attribute"):
+        elems = [locator]
+    elif isinstance(locator, tuple):
+        elems = driver.find_elements(*locator)
+    else:
+        raise Exception("Некорректный элемент/локатор!")
+
+    for el in elems:
+        driver.execute_script(
+            "arguments[0].style.transition='none';"
+            "arguments[0].style.opacity='0';", el
+        )
+
+
+@pytest.fixture(scope="function")
+def screenshot_test(assert_snapshot, request, browser_name):
+    """
+    Фикстура для создания и сравнения скриншотов.
+    Поддерживает:
+    - скриншот всей страницы
+    - скриншот конкретного элемента
+    - маскирование динамических элементов (mask)
+
+    При первом запуске необходимо использовать флаг --update-snapshots
+    """
+
+    # Шаг: Определяем внутреннюю функцию для выполнения скриншот-сравнения
+    # Выполняет скриншот-сравнение с учётом маскирования элементов
+    def run(
+            driver,
+            name: str,
+            element=None,
+            threshold: float = 0.05,
+            baseline_dir: str = str(Path(request.node.fspath).parent / "__snapshots__" / browser_name / sys.platform),
+            diff_dir: str = str(Path(request.node.fspath).parent / "__screenshot_diffs__"),
+            mask: list = None
+    ):
+
+        # Шаг 1: Маскируем динамические элементы
+        if mask:
+            for loc in mask:
+                try:
+                    hide_element(driver, loc)
+                except Exception:
+                    pass
+
+        # Шаг 2: Делаем скриншот страницы или элемента
+        if element is None:  # снимок всей страницы, если элемент не указан
+            png = driver.get_screenshot_as_png()
+        else:
+            if isinstance(element, tuple):  # поиск элемента, если указан локатор для него
+                element = driver.find_element(*element)
+            png = element.screenshot_as_png  # работа с WebElement напрямую, если передаём уже найденный элемент
+
+        # Шаг 3: Сравниваем с эталоном
+        try:
+            assert_snapshot(png, name=name, threshold=threshold)
+            return
+        except (AssertionError, ValueError):
+            # AssertionError для отличия скриншотов, ValueError для отличия размеров элементов
+
+            # Шаг 4: При ошибке сохраняем actual, baseline и diff для отладки
+            if not os.path.isdir(diff_dir):
+                os.mkdir(diff_dir)
+
+            baseline_path = os.path.join(baseline_dir, name)
+
+            if name.lower().endswith(".png"):
+                name = name[:-4]
+
+            actual_path = os.path.join(diff_dir, f"{name}_actual.png")
+            base_copy = os.path.join(diff_dir, f"{name}_baseline.png")
+            diff_path = os.path.join(diff_dir, f"{name}_diff.png")
+
+            actual = Image.open(io.BytesIO(png)).convert("RGBA")
+            baseline = Image.open(baseline_path).convert("RGBA")
+
+            actual.save(actual_path)
+            baseline.save(base_copy)
+
+            # Приводим к одному размеру, если нужно
+            if actual.size != baseline.size:
+                w = min(actual.width, baseline.width)
+                h = min(actual.height, baseline.height)
+                actual = actual.crop((0, 0, w, h))
+                baseline = baseline.crop((0, 0, w, h))
+
+            # Подсвечиваем различия красным
+            diff = ImageChops.difference(baseline, actual)
+            mask_img = diff.convert("L").point(lambda v: 255 if v > 10 else 0, mode="1")
+            red = Image.new("RGB", actual.size, (255, 0, 0))
+            highlight = actual.convert("RGB").copy()
+            highlight.paste(red, mask=mask_img)
+
+            highlight.save(diff_path)
+            pytest.fail(
+                f"Snapshot mismatch for '{name}'. "
+                f"See {actual_path}, {base_copy}, {diff_path}"
+            )
+
+    return run
+
+
+# ==================== ХУК-ФУНКЦИЯ ДЛЯ ЧИТАЕМОГО ВЫВОДА В КОНСОЛИ ====================
+
+def pytest_collection_modifyitems(items):
+    """
+    Перекодирует имена тестов для корректного отображения русских символов в консоли.
+    Преобразует экранированные последовательности вида \\u0432\\u0438\\u0434 обратно в читаемый текст.
+    """
+    for item in items:
+        # Раскодируем имя теста
+        item.name = item.name.encode("utf-8").decode("unicode_escape")
+        # Раскодируем полный идентификатор теста (путь + имя)
+        item._nodeid = item.nodeid.encode("utf-8").decode("unicode_escape")
