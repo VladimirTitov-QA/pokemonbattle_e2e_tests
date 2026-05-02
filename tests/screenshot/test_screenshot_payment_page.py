@@ -76,20 +76,30 @@ class TestScreenshotPaymentPage:
 
                 if "card_number" in fill_data:
                     if is_valid_case:
-                        payment_page.fill_card_number_via_js(fill_data["card_number"])
+                        # Медленный посимвольный ввод (с пробелами) для стабильности (избегает мигания ошибок)
+                        payment_page.fill_card_number_slow(fill_data["card_number"], delay=0.05)
+                        # Ждём стабильного отсутствия ошибки номера карты
+                        payment_page.wait_for_stable_no_errors(
+                            PaymentPageLocators.card_number_error,
+                            stable_duration=1.0,
+                            timeout=10
+                        )
                     else:
+                        # Обычный ввод через send_keys (с пробелами)
                         payment_page.fill_card_number(fill_data["card_number"])
                 if "expiry" in fill_data:
                     if is_valid_case:
+                        # JS-вставка (вставка целиком) для стабильности (избегает мигания ошибок)
                         payment_page.fill_card_expiry_via_js(fill_data["expiry"])
                     else:
+                        # Обычный ввод через send_keys (с пробелами)
                         payment_page.fill_card_expiry(fill_data["expiry"])
                 if "cvv" in fill_data:
                     payment_page.fill_card_cvv(fill_data["cvv"])
                 if "name" in fill_data:
                     payment_page.fill_card_name(fill_data["name"])
 
-                # Если это валидный кейс - снимаем фокус с активного поля
+                # Дополнительный сброс фокуса для валидного кейса
                 if is_valid_case:
                     # Снимаем фокус с текущего активного элемента (поля ввода)
                     authorized_user.execute_script("document.activeElement.blur()")

@@ -23,10 +23,6 @@ class LoginPage(BasePage):
         """Открывает страницу авторизации"""
         self.open_page()
 
-    def should_be_loaded(self):
-        """Проверяет, что страница авторизации загружена (поле логина видимо)"""
-        self.check_visible(LoginPageLocators.login_input)
-
     def login(self, user: str = None, pwd: str = None):
         """Выполняет авторизацию"""
         with allure.step(f"Авторизуем пользователя {user or os.getenv('LOGIN')}"):

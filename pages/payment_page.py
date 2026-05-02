@@ -15,27 +15,27 @@ class PaymentPage(BasePage):
     # ========== СТРАНИЦА ВВОДА ДАННЫХ КАРТЫ (/payment/0) ==========
 
     def fill_card_number(self, card_number: str):
-        """Заполняет номер карты (посимвольно)"""
+        """Заполняет номер карты (посимвольно) через send_keys"""
         self.type(PaymentPageLocators.card_number_input, card_number)
 
-    def fill_card_number_via_js(self, card_number: str):
-        """Заполняет номер карты через JS (вставка целиком)"""
-        self.type_via_js(PaymentPageLocators.card_number_input, card_number)
+    def fill_card_number_slow(self, card_number: str, delay: float = 0.1):
+        """Заполняет номер карты (посимвольно с задержкой, для стабильности валидации)"""
+        self.type_with_delay(PaymentPageLocators.card_number_input, card_number, delay)
 
     def fill_card_expiry(self, expiry: str):
-        """Заполняет срок действия карты (посимвольно)"""
+        """Заполняет срок действия карты (посимвольно) через send_keys"""
         self.type(PaymentPageLocators.card_expiry_input, expiry)
 
     def fill_card_expiry_via_js(self, expiry: str):
-        """Заполняет срок действия карты через JS (вставка целиком)"""
+        """Заполняет срок действия карты через JS (вставка целиком, для стабильности валидации)"""
         self.type_via_js(PaymentPageLocators.card_expiry_input, expiry)
 
     def fill_card_cvv(self, cvv: str):
-        """Заполняет CVV код"""
+        """Заполняет CVV код (посимвольно) через send_keys"""
         self.type(PaymentPageLocators.card_cvv_input, cvv)
 
     def fill_card_name(self, name: str):
-        """Заполняет имя владельца карты"""
+        """Заполняет имя владельца карты (посимвольно) через send_keys"""
         self.type(PaymentPageLocators.card_name_input, name)
 
     def click_submit_payment_button(self):
@@ -75,7 +75,7 @@ class PaymentPage(BasePage):
     # ========== СТРАНИЦА 3DS (ВВОД SMS) (/payment_3ds) ==========
 
     def fill_sms_code(self, code: str):
-        """Вводит SMS-код на странице 3DS"""
+        """Вводит SMS-код на странице 3DS (посимвольно) через send_keys"""
         self.type(PaymentPageLocators.sms_code_input, code)
 
     def click_sms_confirm_button(self):
@@ -91,11 +91,6 @@ class PaymentPage(BasePage):
             return True
         except:
             return False
-
-    def get_success_message_text(self) -> str:
-        """Возвращает текст сообщения об успешной оплате"""
-        element = self.find_visible(PaymentPageLocators.success_message)
-        return element.text
 
     def click_back_to_shop_button(self):
         """Кликает по кнопке «Вернуться в магазин»"""
