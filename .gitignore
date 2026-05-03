@@ -17,3 +17,10 @@ __pycache__/
 .pytest_cache/
 allure-results/
 allure-report/
+
+# Скриншот-диффы (если не хотите хранить в репозитории)
+__screenshot_diffs__/
+
+# Журналы и временные файлы
+*.log
+*.tmp

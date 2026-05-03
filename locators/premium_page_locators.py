@@ -1,3 +1,4 @@
+# Сторонние библиотеки
 from selenium.webdriver.common.by import By
 
 
@@ -21,3 +22,9 @@ class PremiumPageLocators:
 
     # Сообщение об успешном подключении Premium (после покупки)
     success_message = (By.CSS_SELECTOR, ".k_active_premium .k_title_premium")
+
+    # Вся карточка Premium (для скриншот-тестов)
+    premium_card = (By.CSS_SELECTOR, ".login__content.profile.k_page_main_premium")
+
+    # Стоимость за день (после скидки)
+    price_per_day = (By.CSS_SELECTOR, ".k_skidka_premium")
