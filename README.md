@@ -38,16 +38,22 @@ pokemonbattle_e2e_tests/
 │   └── test_screenshot_trainer_page.py # Скриншот-тесты страницы тренера
 │
 ├── .env # Переменные окружения (токен, логин, пароль)
+├── .flake8 # Конфигурация flake8 (длина строки 120, ignore)
 ├── .gitignore # Исключения для Git
+├── .gitlab-ci.yml # CI/CD пайплайн (линтеры, тесты, ручная джоба)
+├── .pylintrc # Конфигурация pylint (отключены шумные проверки)
 ├── conftest.py # Фикстуры (браузер, авторизация, API, скриншоты)
 ├── pytest.ini # Настройки и маркеры pytest
-└── requirements.txt # Зависимости проекта
+├── README.md
+├── requirements.txt # Зависимости проекта
+└── ruff.toml # Конфигурация ruff (длина строки 120, ignore)
 ```
 
 ## Пояснения
 - **Page Object Model** — каждая страница представлена отдельным классом в папке `pages/`.
 - **Локаторы** вынесены в отдельные файлы в папке `locators/` для переиспользования.
 - **Маркер `positive`** позволяет запускать позитивные тесты группой.
+- **Маркер `ui`** используется для фильтрации тестов в CI (запускаются только тесты с этим маркером).
 - **Фикстура `authorized_user`** управляет авторизацией через UI (логин/пароль из `.env`).
 - **Фикстуры `disable_premium` / `enable_premium`** подготавливают окружение через API Lavka.
 - **Явные ожидания (`WebDriverWait`)** используются вместо `time.sleep()` для стабильности тестов.
@@ -59,6 +65,9 @@ pokemonbattle_e2e_tests/
 - **Allure-разметка** добавлена в тесты для формирования подробных отчётов.
 - **Хук `pytest_collection_modifyitems`** в `conftest.py` перекодирует имена тестов 
 для корректного отображения русских символов в консоли.
+- **CI/CD (GitLab CI)** — файл `.gitlab-ci.yml` содержит стадии `linters` (flake8, pylint, ruff), 
+  `tests` (pytest -m ui, генерация Allure‑отчёта) и `final` (ручная джоба `final_job`). 
+  Артефакты: `pylint-report.txt`, `allure-results`, `allure-report`.
 
 ### E2E тесты
 #### Навигация (`test_navigation.py`)
@@ -85,9 +94,9 @@ pokemonbattle_e2e_tests/
 
 ## Запуск тестов
 ```bash
-# Запуск всех тестов С ОБНОВЛЕНИЕМ ЭТАЛОНОВ (С --update-snapshots / при первом запуске или после изменений скриншот-тестов)
+# Запуск всех тестов С ОБНОВЛЕНИЕМ ЭТАЛОНОВ (с --update-snapshots / при первом запуске или после изменений скриншот-тестов)
 pytest tests/ -v -s --update-snapshots
-# Запуск всех тестов БЕЗ ОБНОВЛЕНИЯ ЭТАЛОНОВ (БЕЗ --update-snapshots / последующие запуски (сравнение скриншот-тестов))
+# Запуск всех тестов БЕЗ ОБНОВЛЕНИЯ ЭТАЛОНОВ (без --update-snapshots / последующие запуски (сравнение скриншот-тестов))
 pytest tests/ -v -s
 
 # Запуск только e2e тестов
@@ -108,13 +117,13 @@ pytest tests/e2e/test_premium.py::TestPremium::test_buy_premium -v -s
 # ========== ТЕСТ 5: Отмена Премиума ==========
 pytest tests/e2e/test_premium.py::TestPremium::test_cancel_premium -v -s
 
-# Запуск только скриншот-тестов С ОБНОВЛЕНИЕМ ЭТАЛОНОВ (С --update-snapshots / при первом запуске или после изменений):
+# Запуск только скриншот-тестов С ОБНОВЛЕНИЕМ ЭТАЛОНОВ (с --update-snapshots / при первом запуске или после изменений):
 pytest tests/screenshot/ -v -s --update-snapshots
 pytest tests/screenshot/test_screenshot_payment_page.py -v -s --update-snapshots
 pytest tests/screenshot/test_screenshot_payment_page.py::TestScreenshotPaymentPage::test_payment_form_screenshot -v -s --update-snapshots
 pytest tests/screenshot/test_screenshot_premium_page.py::TestScreenshotPremiumPage::test_premium_card_screenshot -v -s --update-snapshots
 pytest tests/screenshot/test_screenshot_trainer_page.py::TestScreenshotTrainerPage::test_trainer_card_screenshot -v -s --update-snapshots
-# Запуск скриншот-тестов БЕЗ ОБНОВЛЕНИЯ ЭТАЛОНОВ (БЕЗ --update-snapshots / последующие запуски (сравнение))
+# Запуск скриншот-тестов БЕЗ ОБНОВЛЕНИЯ ЭТАЛОНОВ (без --update-snapshots / последующие запуски (сравнение))
 pytest tests/screenshot/ -v -s
 pytest tests/screenshot/test_screenshot_payment_page.py -v -s
 pytest tests/screenshot/test_screenshot_premium_page.py -v -s
@@ -124,8 +133,10 @@ pytest tests/screenshot/test_screenshot_payment_page.py::TestScreenshotPaymentPa
 pytest tests/screenshot/test_screenshot_premium_page.py::TestScreenshotPremiumPage::test_premium_card_screenshot -v -s
 pytest tests/screenshot/test_screenshot_trainer_page.py::TestScreenshotTrainerPage::test_trainer_card_screenshot -v -s
 
-# Запуск позитивных тестов
+# Запуск позитивных тестов (маркер positive)
 pytest -m positive -v -s
+# Запуск UI-тестов (маркер ui) – для работы CI
+pytest -m ui -v -s
 ```
 
 ## Генерация Allure-отчёта
@@ -141,7 +152,7 @@ allure open allure-report
 ```
 
 ## Требования
-- Python 3.14+
+- Python 3.12+
 - Установленные зависимости из `requirements.txt`
 - Файл `.env` с переменными:
   - `TRAINER_TOKEN`
