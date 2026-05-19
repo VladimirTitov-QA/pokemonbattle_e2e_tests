@@ -17,3 +17,8 @@ ignore =
     E128,
     # E127: continuation line over-indented for visual indent
     E127
+
+# Игнорируемые ошибки в отдельных файлах
+per-file-ignores =
+	 # F401: module imported but unused
+    tests/__init__.py: F401
