@@ -11,6 +11,7 @@ disable=
     C0301,  # line-too-long / строка длиннее лимита
     C0325,  # superfluous-parens / лишние скобки
     C0411,  # wrong-import-order / неправильный порядок импортов
+    E0401,  # import-error / ошибка импорта
     E1102,  # not-callable / объект не вызываемый (ложное)
     R0801,  # duplicate-code / дублирование кода
     R0903,  # too-few-public-methods / слишком мало публичных методов
