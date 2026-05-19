@@ -69,7 +69,8 @@ class PaymentPage(BasePage):
     def wait_for_submit_button_enabled(self, timeout: int = 10):
         """Ожидает, что кнопка Оплатить стала активной (без класса disable)"""
         self.wait.until(
-            lambda driver: "disable" not in driver.find_element(*PaymentPageLocators.submit_payment_button).get_attribute("class")
+            lambda driver: "disable" not in
+            driver.find_element(*PaymentPageLocators.submit_payment_button).get_attribute("class")
         )
 
     # ========== СТРАНИЦА 3DS (ВВОД SMS) (/payment_3ds) ==========
@@ -89,7 +90,7 @@ class PaymentPage(BasePage):
         try:
             self.find_visible(PaymentPageLocators.success_message)
             return True
-        except:
+        except Exception:
             return False
 
     def click_back_to_shop_button(self):
