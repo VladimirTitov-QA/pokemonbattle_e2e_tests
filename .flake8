@@ -2,7 +2,7 @@
 # Задаем максимальную длину строки 120 символов (вместо стандартных 79)
 max-line-length = 120
 
-# Исключаем папки, которые не нужно проверять
+# Исключаем папки и файлы, которые не нужно проверять
 exclude =
     .git,
     __pycache__,
@@ -11,3 +11,9 @@ exclude =
     build,
     dist
 
+# Игнорируемые ошибки (игнорируем везде / для примера)
+ignore =
+    # E128: continuation line under-indented for visual indent
+    E128,
+    # E127: continuation line over-indented for visual indent
+    E127
