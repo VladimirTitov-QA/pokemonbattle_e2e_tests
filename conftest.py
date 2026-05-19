@@ -10,6 +10,7 @@ import pytest
 import requests
 from dotenv import load_dotenv
 from selenium.webdriver import Chrome
+from selenium.webdriver.chrome.options import Options
 from PIL import Image, ImageChops
 
 # Локальные модули
@@ -24,11 +25,26 @@ from config.api_config import PAYMENTS_URL, CANCEL_PREMIUM_URL
 def driver():
     """
     Фикстура браузера.
+    В CI (GitLab) запускается в headless-режиме с фиксированным размером окна.
+    Локально запускается обычный Chrome с максимизацией окна.
     Создает экземпляр ChromeDriver один раз на всю сессию тестов.
     Закрывает браузер после завершения всех тестов.
     """
-    driver = Chrome()
-    driver.maximize_window()
+    chrome_options = Options()
+
+    # Определяем, запущены ли мы в GitLab CI
+    if os.getenv("CI"):
+        chrome_options.add_argument("--headless=new")
+        chrome_options.add_argument("--no-sandbox")
+        chrome_options.add_argument("--disable-dev-shm-usage")
+        chrome_options.add_argument("--window-size=1920,1080")
+        driver = Chrome(options=chrome_options)
+
+    # Локальный запуск (не CI): обычный браузер с максимизацией окна
+    else:
+        driver = Chrome()
+        driver.maximize_window()
+
     yield driver
     driver.quit()
 
