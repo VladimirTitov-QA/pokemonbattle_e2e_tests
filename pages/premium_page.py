@@ -52,7 +52,7 @@ class PremiumPage(BasePage):
         try:
             self.find_visible(PremiumPageLocators.cancel_message)
             return True
-        except:
+        except Exception:
             return False
 
     def get_success_message_text(self) -> str:

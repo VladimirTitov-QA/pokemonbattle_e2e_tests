@@ -1,0 +1,107 @@
+stages:
+  - linters
+  - tests
+  - final  # Задание 4: ручная джоба в финальном stage
+
+flake8:
+  allow_failure: true
+  stage: linters
+  image: python:3.12
+  rules:
+    - if: '$CI_PIPELINE_SOURCE =="merge_request_event"'
+
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install flake8
+
+  script:
+    - echo "Запуск flake8"
+    - flake8 .
+
+# Задание 2: сохраняем результат работы pylint в .txt и делаем артефактом
+pylint:
+  allow_failure: true
+  stage: linters
+  image: python:3.12
+  rules:
+    - if: '$CI_PIPELINE_SOURCE =="merge_request_event"'
+
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install pylint
+
+  script:
+    - echo "Запуск pylint"
+    - pylint . > pylint-report.txt  # Задание 2: сохраняем вывод в файл
+
+  artifacts:                        # Задание 2: делаем файл артефактом
+    when: always
+    paths:
+      - pylint-report.txt
+    expire_in: 7 days
+
+# Задание 1: новая джоба для ruff
+ruff:
+  allow_failure: true
+  stage: linters
+  image: python:3.12
+  rules:
+    - if: '$CI_PIPELINE_SOURCE =="merge_request_event"'
+
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install ruff
+
+  script:
+    - echo "Запуск ruff check"
+    - ruff check .
+
+tests:
+  stage: tests
+  image: python:3.12
+  rules:
+    - when: always
+
+  before_script:
+    - echo "Установка пакетов"
+    - apt-get update -y
+    - apt-get install -y --no-install-recommends default-jre-headless nodejs npm chromium
+    - npm install -g allure --unsafe-perm=true
+
+    - echo "Установка зависимостей"
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+
+  # Задание 3: запускаем только тесты с маркером "ui"
+  script:
+    - |
+      set +e
+      echo "Запуск тестов"
+      pytest -m ui  # Задание 3: запускаем только тесты с маркером "ui"
+
+      status=$?
+      echo "Pytest exit code $status"
+
+      echo "Генерация отчёта"
+      allure awesome allure-results --single-file --output allure-report
+
+      exit $status
+
+  artifacts:
+    when: always
+    paths:
+      - allure-results
+      - allure-report
+    expire_in: 7 days
+
+# Задание 4: ручная джоба в финальном stage
+final_job:
+  stage: final
+  image: alpine:latest
+  rules:
+    - when: manual  # ручной запуск
+  script:
+    - echo "Пайплайн завершён"

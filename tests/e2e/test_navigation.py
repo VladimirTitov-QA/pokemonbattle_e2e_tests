@@ -17,6 +17,7 @@ class TestNavigation:
     @allure.tag("MainPage", "TrainerPage")
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.positive
+    @pytest.mark.ui
     def test_go_to_trainer_page_from_main(self, authorized_user):
         """
         Шаги:
@@ -44,6 +45,7 @@ class TestNavigation:
     @allure.tag("TrainerPage")
     @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.positive
+    @pytest.mark.ui
     def test_beginning_achievement_is_active(self, authorized_user):
         """
         Шаги:
@@ -66,6 +68,7 @@ class TestNavigation:
     @allure.tag("TrainerPage", "PremiumPage")
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.positive
+    @pytest.mark.ui
     def test_go_to_premium_from_trainer_page(self, authorized_user):
         """
         Шаги:

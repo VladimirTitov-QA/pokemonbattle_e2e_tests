@@ -104,7 +104,7 @@ class BasePage:
         return self
 
     def wait_for_stable_no_errors(self, locator: tuple, stable_duration: float = 2.0,
-                                   timeout: float = 15, poll_interval: float = 0.2):
+                                  timeout: float = 15, poll_interval: float = 0.2):
         """
         Ожидает, что элемент с ошибкой отсутствует или невидим стабильно в течение stable_duration секунд.
         :param locator: локатор элемента ошибки

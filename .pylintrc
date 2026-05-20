@@ -1,0 +1,31 @@
+[MASTER]
+# Исключаем папки и файлы, которые не нужно проверять
+ignore=venv,.venv,build,dist
+
+[MESSAGES CONTROL]
+# Отключаем проверки
+disable=
+    C0114,  # missing-module-docstring / отсутствует документация (docstring) модуля
+    C0115,  # missing-class-docstring / отсутствует документация (docstring) класса
+    C0116,  # missing-function-docstring / отсутствует документация (docstring) функции
+    C0301,  # line-too-long / строка длиннее лимита
+    C0325,  # superfluous-parens / лишние скобки
+    C0411,  # wrong-import-order / неправильный порядок импортов
+    E0401,  # import-error / ошибка импорта
+    E1102,  # not-callable / объект не вызываемый (ложное)
+    R0801,  # duplicate-code / дублирование кода
+    R0903,  # too-few-public-methods / слишком мало публичных методов
+    R0912,  # too-many-branches / слишком много ветвей
+    R0913,  # too-many-arguments / слишком много аргументов
+    R0914,  # too-many-locals / слишком много локальных переменных
+    R0917,  # too-many-positional-arguments / слишком много позиционных аргументов
+    W0123,  # eval-used / использование eval
+    W0212,  # protected-access / обращение к защищённому атрибуту
+    W0613,  # unused-argument / неиспользуемый аргумент
+    W0621,  # redefined-outer-name / переопределение имени из внешней области
+    W0718,  # broad-exception-caught / перехват слишком общего исключения
+    W0719   # broad-exception-raised / возбуждение слишком общего исключения
+
+[FORMAT]
+# Задаем максимальную длину строки 120 символов (вместо стандартных 100 у pylint)
+max-line-length=120
