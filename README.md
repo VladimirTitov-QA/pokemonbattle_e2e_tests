@@ -7,52 +7,52 @@
 pokemonbattle_e2e_tests/
 │
 ├── config/
-│ └── api_config.py # URL-ы API эндпоинтов (Pokemon Battle и Lavka)
+│ └── api_config.py  # URL-ы API эндпоинтов (Pokemon Battle и Lavka)
 │
 ├── data/
-│ └── test_trainer_data.py # Тестовые данные тренера (ID)
+│ └── test_trainer_data.py  # Тестовые данные тренера (ID)
 │
 ├── locators/
-│ ├── login_page_locators.py # Локаторы страницы авторизации
-│ ├── main_page_locators.py # Локаторы главной страницы
-│ ├── payment_page_locators.py # Локаторы страниц оплаты (/payment/0, /payment_3ds, /payment_success)
-│ ├── premium_page_locators.py # Локаторы страницы Premium
-│ └── trainer_page_locators.py # Локаторы страницы тренера
+│ ├── login_page_locators.py  # Локаторы страницы авторизации
+│ ├── main_page_locators.py  # Локаторы главной страницы
+│ ├── payment_page_locators.py  # Локаторы страниц оплаты (/payment/0, /payment_3ds, /payment_success)
+│ ├── premium_page_locators.py  # Локаторы страницы Premium
+│ └── trainer_page_locators.py  # Локаторы страницы тренера
 │
 ├── pages/
-│ ├── base_page.py # Базовый класс для всех Page Object
-│ ├── login_page.py # Page Object страницы авторизации
-│ ├── main_page.py # Page Object главной страницы
-│ ├── payment_page.py # Page Object страниц оплаты (/payment/0, /payment_3ds, /payment_success)
-│ ├── premium_page.py # Page Object страницы Premium
-│ └── trainer_page.py # Page Object страницы тренера
+│ ├── base_page.py  # Базовый класс для всех Page Object
+│ ├── login_page.py  # Page Object страницы авторизации
+│ ├── main_page.py  # Page Object главной страницы
+│ ├── payment_page.py  # Page Object страниц оплаты (/payment/0, /payment_3ds, /payment_success)
+│ ├── premium_page.py  # Page Object страницы Premium
+│ └── trainer_page.py  # Page Object страницы тренера
 │
 ├── tests/
 │ ├── e2e/
-│ │ ├── test_navigation.py # Тесты навигации (переходы, ачивка)
-│ │ └── test_premium.py # Тесты Premium (покупка, отмена)
+│ │ ├── test_navigation.py  # Тесты навигации (переходы, ачивка)
+│ │ └── test_premium.py  # Тесты Premium (покупка, отмена)
 │ └── screenshot/
-    │ └── snapshots/ # Эталонные скриншоты
-│   ├── test_screenshot_payment_page.py # Скриншот-тесты страниц оплаты
-│   ├── test_screenshot_premium_page.py # Скриншот-тесты страницы Premium
-│   └── test_screenshot_trainer_page.py # Скриншот-тесты страницы тренера
+    │ └── snapshots/  # Эталонные скриншоты
+│   ├── test_screenshot_payment_page.py  # Скриншот-тесты страниц оплаты
+│   ├── test_screenshot_premium_page.py  # Скриншот-тесты страницы Premium
+│   └── test_screenshot_trainer_page.py  # Скриншот-тесты страницы тренера
 │
-├── .env # Переменные окружения (токен, логин, пароль)
-├── .flake8 # Конфигурация flake8 (длина строки 120, ignore)
-├── .gitignore # Исключения для Git
-├── .gitlab-ci.yml # CI/CD пайплайн (линтеры, тесты, ручная джоба)
-├── .pylintrc # Конфигурация pylint (отключены шумные проверки)
-├── conftest.py # Фикстуры (браузер, авторизация, API, скриншоты)
-├── pytest.ini # Настройки и маркеры pytest
-├── README.md
-├── requirements.txt # Зависимости проекта
-└── ruff.toml # Конфигурация ruff (длина строки 120, ignore)
+├── .env  # Переменные окружения (токен, логин, пароль)
+├── .flake8  # Конфигурация flake8 (длина строки 120, ignore)
+├── .gitignore  # Исключения для Git
+├── .gitlab-ci.yml  # CI/CD пайплайн (линтеры, тесты, ручная джоба)
+├── .pylintrc  # Конфигурация pylint (отключены шумные проверки)
+├── conftest.py  # Фикстуры (браузер, авторизация, API, скриншоты)
+├── pytest.ini  # Настройки и маркеры pytest
+├── README.md  # Основной файл документации проекта
+├── requirements.txt  # Зависимости проекта
+└── ruff.toml  # Конфигурация ruff (длина строки 120, ignore)
 ```
 
 ## Пояснения
 - **Page Object Model** — каждая страница представлена отдельным классом в папке `pages/`.
 - **Локаторы** вынесены в отдельные файлы в папке `locators/` для переиспользования.
-- **Маркер `positive`** позволяет запускать позитивные тесты группой.
+- **Маркеры `positive` / `negative`** позволяют запускать тесты группами без дублирования кода.
 - **Маркер `ui`** используется для фильтрации тестов в CI (запускаются только тесты с этим маркером).
 - **Фикстура `authorized_user`** управляет авторизацией через UI (логин/пароль из `.env`).
 - **Фикстуры `disable_premium` / `enable_premium`** подготавливают окружение через API Lavka.
@@ -63,11 +63,13 @@ pokemonbattle_e2e_tests/
   * срок действия карты вставляется мгновенно через JS (`fill_card_expiry_via_js`), чтобы избежать мигания ошибок.
 - **Скриншот-тесты** используют фикстуру `screenshot_test` с поддержкой маскирования динамических элементов.
 - **Allure-разметка** добавлена в тесты для формирования подробных отчётов.
-- **Хук `pytest_collection_modifyitems`** в `conftest.py` перекодирует имена тестов 
-для корректного отображения русских символов в консоли.
-- **CI/CD (GitLab CI)** — файл `.gitlab-ci.yml` содержит стадии `linters` (flake8, pylint, ruff), 
-  `tests` (pytest -m ui, генерация Allure‑отчёта) и `final` (ручная джоба `final_job`). 
-  Артефакты: `pylint-report.txt`, `allure-results`, `allure-report`.
+- **Хук `pytest_collection_modifyitems`** в `conftest.py` перекодирует имена тестов для корректного отображения 
+  русских символов в консоли.
+- **CI/CD (GitLab CI)** — файл `.gitlab-ci.yml` содержит стадии:
+  - `linters` – запуск `flake8`, `pylint`, `ruff` (разрешены ошибки, они не блокируют пайплайн).
+  - `tests` – запуск API-тестов с маркером `ui` (`pytest -m ui`), генерация Allure‑отчёта.
+  - `final` – ручная джоба `final_job` для фиксации завершения пайплайна.
+  - **Артефакты:** `pylint-report.txt`, `allure-results`, `allure-report`.
 
 ### E2E тесты
 #### Навигация (`test_navigation.py`)
