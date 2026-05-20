@@ -20,5 +20,5 @@ ignore =
 
 # Игнорируемые ошибки в отдельных файлах (для примера)
 per-file-ignores =
-	 # F401: module imported but unused
+	# F401: module imported but unused
     tests/e2e/test_navigation.py: F401
