@@ -1,7 +1,7 @@
 stages:
   - linters
   - tests
-  - final  # Задание 4: новый stage
+  - final  # Задание 4: ручная джоба в финальном stage
 
 flake8:
   allow_failure: true
@@ -19,6 +19,7 @@ flake8:
     - echo "Запуск flake8"
     - flake8 .
 
+# Задание 2: сохраняем результат работы pylint в .txt и делаем артефактом
 pylint:
   allow_failure: true
   stage: linters
@@ -74,6 +75,7 @@ tests:
     - pip install --upgrade pip
     - pip install -r requirements.txt
 
+  # Задание 3: запускаем только тесты с маркером "ui"
   script:
     - |
       set +e

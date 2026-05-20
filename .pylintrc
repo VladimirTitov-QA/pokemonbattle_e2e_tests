@@ -19,6 +19,7 @@ disable=
     R0913,  # too-many-arguments / слишком много аргументов
     R0914,  # too-many-locals / слишком много локальных переменных
     R0917,  # too-many-positional-arguments / слишком много позиционных аргументов
+    W0123,  # eval-used / использование eval
     W0212,  # protected-access / обращение к защищённому атрибуту
     W0613,  # unused-argument / неиспользуемый аргумент
     W0621,  # redefined-outer-name / переопределение имени из внешней области
